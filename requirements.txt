@@ -1,0 +1,7 @@
+numpy==1.26.4
+opencv-contrib-python==4.10.0.84
+mediapipe==0.10.21
+tensorflow==2.15.1
+keras==2.15.0
+jax==0.4.34
+jaxlib==0.4.34

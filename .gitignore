@@ -1,0 +1,37 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE settings
+.idea/
+.vscode/
+
+# Temporary files
+temp/
+
+# Private credentials
+.env
+.env.*
+DBConnection.py
+
+# Training datasets
+*.npy
+!labels2.npy
+
+# System files
+Thumbs.db
+.DS_Store
+
+# Private training data
+datasets/
+
+# Unused legacy script
+g.py
+
+# Unverified image assets
+images/
+yoga.png
