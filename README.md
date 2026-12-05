@@ -1,309 +1,196 @@
-﻿
+﻿# YogaAI — Real-Time Yoga Pose Estimation
 
-# YogaAI — Real-Time Yoga Pose Estimation
+![Python](https://img.shields.io/badge/Python-3.10-blue)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15-orange)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Pose-green)
+![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-yellow)
+![Vercel](https://img.shields.io/badge/Vercel-Deployed-black)
 
+An AI-powered computer vision application that detects and classifies yoga
+poses in real time using body landmarks and a trained deep learning model.
 
+YogaAI supports both desktop Python inference and browser-based pose
+classification on desktop and mobile devices.
 
-An AI-powered computer vision application that detects
+## Live Demo
 
-and classifies yoga poses in real time using a webcam,
+**[Launch YogaAI](https://yoga-pose-estimation-web.vercel.app/)**
 
-MediaPipe, OpenCV, and Deep Learning.
-
-
-
-## Internship Details
-
-
-
-\- Developer: Sinan
-
-\- Organization: RISS Technology, Kozhikode
-
-\- Duration: One month (June 10 – July 10)
-
-\- Domain: Artificial Intelligence and Machine Learning
-
-
+No application installation is required for the web version.
+Open the website, allow camera access and start pose detection.
 
 ## Features
 
-
-
-\- Real-time webcam pose detection
-
-\- Human body landmark visualization
-
-\- Classification of 10 yoga poses
-
-\- Live prediction confidence score
-
-\- Low-confidence prediction handling
-
-\- Custom dataset collection and model training
-
-
+- Real-time webcam-based yoga pose detection
+- 33-point human body landmark tracking
+- Deep learning-based classification across 10 pose classes
+- Live prediction confidence
+- Skeleton visualization
+- Body visibility checks
+- Start and stop camera controls
+- Visual yoga pose gallery for beginners
+- AI-generated yoga reference images
+- Responsive desktop and mobile interface
+- Client-side browser inference
+- Cloud deployment using Vercel
 
 ## Technologies Used
 
-
-
-\- Python 3.10
-
-\- TensorFlow
-
-\- Keras
-
-\- MediaPipe
-
-\- OpenCV
-
-\- NumPy
-
-
+| Technology | Purpose |
+| --- | --- |
+| Python | Model development and training |
+| TensorFlow / Keras | Deep learning classification |
+| MediaPipe | Human pose landmark extraction |
+| OpenCV | Desktop camera and image processing |
+| NumPy | Numerical data processing |
+| HTML5 | Web application structure |
+| CSS3 | Responsive user interface |
+| JavaScript | Browser inference and camera controls |
+| Git / GitHub | Version control |
+| Vercel | Web deployment |
 
 ## Supported Yoga Poses
 
+| Pose | Reference |
+| --- | --- |
+| Bow Pose | <img src="web/pose-guides/bow.png" width="180"> |
+| Dancer Pose | <img src="web/pose-guides/dancer.png" width="180"> |
+| Dolphin Plank | <img src="web/pose-guides/dolphin-plank.png" width="180"> |
+| Goddess Pose | <img src="web/pose-guides/goddess.png" width="180"> |
+| Half Moon Pose | <img src="web/pose-guides/half-moon.png" width="180"> |
+| Downward-Facing Dog* | <img src="web/pose-guides/mountain.png" width="180"> |
+| Tree Pose | <img src="web/pose-guides/tree.png" width="180"> |
+| Warrior I | <img src="web/pose-guides/warrior-1.png" width="180"> |
+| Warrior II | <img src="web/pose-guides/warrior-2.png" width="180"> |
+| Warrior III | <img src="web/pose-guides/warrior-3.png" width="180"> |
 
+*Downward-Facing Dog uses the original model label "Mountain Pose".
+Dolphin Plank recognition requires further validation.
 
-| No. | Pose |
+## System Architecture
 
-|---|---|
-
-| 1 | Bow Pose |
-
-| 2 | Dancer Pose |
-
-| 3 | Dolphin Plank |
-
-| 4 | Goddess Pose |
-
-| 5 | Half Moon Pose |
-
-| 6 | Mountain Pose |
-
-| 7 | Tree Pose |
-
-| 8 | Warrior I |
-
-| 9 | Warrior II |
-
-| 10 | Warrior III |
-
-
-
-## How It Works
-
-
-
-1\. OpenCV captures live webcam video.
-
-2\. MediaPipe detects 33 human body landmarks.
-
-3\. The X and Y coordinates are calculated relative
-
-&#x20;  to the nose landmark.
-
-4\. The resulting 66 features are passed into
-
-&#x20;  a trained neural network.
-
-5\. The model predicts a yoga pose and confidence score.
-
-6\. The result and pose skeleton are displayed on screen.
-
-
+```mermaid
+flowchart TD
+    A[Camera Input] --> B[MediaPipe Pose Detection]
+    B --> C[33 Body Landmarks]
+    C --> D[66 Relative X and Y Features]
+    D --> E[Trained Neural Network]
+    E --> F[Yoga Pose Classification]
+    F --> G[Pose Name and Confidence]
+```
 
 ## Model Architecture
 
-
-
 | Layer | Configuration |
-
-|---|---|
-
+| --- | --- |
 | Input | 66 features |
+| Dense Layer 1 | 128 neurons, Tanh |
+| Dense Layer 2 | 64 neurons, Tanh |
+| Output Layer | 10 neurons, Softmax |
 
-| Hidden Layer 1 | 128 neurons, Tanh |
-
-| Hidden Layer 2 | 64 neurons, Tanh |
-
-| Output | 10 neurons, Softmax |
-
-| Optimizer | RMSprop |
-
-| Training Epochs | 80 |
-
-
-
-## Installation
-
-
-
-Python 3.10 is recommended.
-
-
-
-Create a virtual environment:
-
-
-
-```powershell
-
-python -m venv .venv
-
-```
-
-
-
-Activate the environment on Windows:
-
-
-
-```powershell
-
-.\\.venv\\Scripts\\Activate.ps1
-
-```
-
-
-
-Install the required dependencies:
-
-
-
-```powershell
-
-python -m pip install -r requirements.txt
-
-```
-
-
-
-## Run the Application
-
-
-
-```powershell
-
-python inference.py
-
-```
-
-
-
-Make sure your full body is visible to the webcam.
-
-
-
-Press ESC to exit the application.
-
-
+The model uses the relative X and Y coordinates of 33 body landmarks
+to classify yoga poses.
 
 ## Project Structure
 
-
-
 ```text
-
-yoga-main/
-
-├── data\_collection.py
-
-├── data\_training.py
-
+yoga-pose-estimation/
+├── data_collection.py
+├── data_training.py
 ├── inference.py
-
-├── model2.h5
-
+├── export_web_model.py
 ├── labels2.npy
-
+├── model2.h5
 ├── requirements.txt
-
 ├── README.md
-
-└── .gitignore
-
+├── .gitignore
+└── web/
+    ├── index.html
+    ├── app.js
+    ├── model.json
+    └── pose-guides/
+        └── 10 yoga reference images
 ```
 
+## Installation
 
+### Clone the repository
 
-## Model Training
+```bash
+git clone https://github.com/ahmmdsinan/yoga-pose-estimation.git
+cd yoga-pose-estimation
+```
 
-
-
-The training script supports pose landmark datasets
-
-stored as NumPy files in the datasets directory.
-
-
+### Create a virtual environment (Windows PowerShell)
 
 ```powershell
-
-python data\_training.py
-
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
+### Install dependencies
 
+```bash
+pip install -r requirements.txt
+```
 
-The newly trained model is saved separately in
+### Run the desktop application
 
-temp/retrained to protect the existing model.
+```bash
+python inference.py
+```
 
+### Run the web application locally
 
+```bash
+python -m http.server 8080 --directory web --bind 127.0.0.1
+```
 
-Training datasets are not included by default.
+Open http://127.0.0.1:8080 in your browser.
 
+### Export the trained model for browser inference
 
+```bash
+python export_web_model.py
+```
 
 ## Limitations
 
+- Predictions depend on camera angle, lighting and body visibility.
+- Prediction confidence does not measure posture correctness.
+- Independent model accuracy has not yet been established.
+- Some pose classes require further validation.
+- Private training datasets are not included in this repository.
+- Reference images are AI-generated educational illustrations.
 
+YogaAI is an educational computer vision project and is not a
+substitute for professional yoga instruction.
 
-\- Prediction quality depends on lighting,
+## Future Improvements
 
-&#x20; camera angle, and body visibility.
+- Expand the training dataset
+- Evaluate accuracy using independent test data
+- Improve recognition of partially visible poses
+- Correct inconsistent model labels
+- Add posture correction and feedback
+- Add guided yoga sessions
+- Optimize mobile inference performance
 
-\- Only the trained pose classes are supported.
+## Internship Details
 
-\- Prediction confidence is not the same as accuracy.
-
-\- Independent real-world accuracy has not been measured.
-
-\- This project is an educational demonstration,
-
-&#x20; not a medical or professional yoga assessment tool.
-
-
-
-## Future Enhancements
-
-
-
-\- Web-based user interface
-
-\- Browser webcam integration
-
-\- Improved model evaluation
-
-\- Pose feedback
-
-\- Online deployment
-
-
+- **Developer:** Ahamed Sinan A
+- **Organization:** RISS Technology, Kozhikode
+- **Duration:** One month (June 10 – July 10)
+- **Domain:** Artificial Intelligence and Machine Learning
 
 ## Author
 
+**Ahamed Sinan A**
 
+[GitHub Profile](https://github.com/ahmmdsinan) |
+[Live Project](https://yoga-pose-estimation-web.vercel.app/)
 
-Sinan
+---
 
-
-
-AI and Machine Learning Internship Project
-
-at RISS Technology, Kozhikode.
-
-
-
-
+Developed as an AI and Machine Learning internship project.
