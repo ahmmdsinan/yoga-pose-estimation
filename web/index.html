@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="YogaAI - Real-time AI-powered yoga pose estimation and visual yoga pose guide.">
+
+    <title>YogaAI | Yoga Pose Estimation</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --green: #4ade80;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+
+        header {
+            padding: 20px 5%;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            margin: 0;
+            color: var(--green);
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 4px 0;
+        }
+
+        /* MAIN CONTAINER */
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+        }
+
+        /* CAMERA SECTION */
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        #video {
+            display: none;
+        }
+
+        #canvas {
+            display: none;
+            width: 100%;
+            height: auto;
+        }
+
+        #placeholder {
+            aspect-ratio: 4 / 3;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+        }
+
+        .camera-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        /* PREDICTION CARDS */
+
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .prediction-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .prediction-label {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        #poseName {
+            font-size: 23px;
+            margin: 10px 0 0;
+        }
+
+        #confidenceText {
+            color: var(--green);
+            font-size: 23px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        #confidenceBar {
+            height: 100%;
+            width: 0%;
+            background: var(--green);
+            border-radius: 20px;
+            transition: width 0.2s;
+        }
+
+        /* CAMERA BUTTONS */
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #startButton {
+            background: var(--green);
+            color: #052e16;
+        }
+
+        #startButton:not(:disabled):hover {
+            background: #22c55e;
+        }
+
+        #stopButton {
+            background: var(--border);
+            color: white;
+        }
+
+        #stopButton:not(:disabled):hover {
+            background: #475569;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 3px;
+        }
+
+        #status {
+            color: var(--muted);
+            text-align: center;
+            font-size: 14px;
+            min-height: 24px;
+            margin-top: 16px;
+        }
+
+        /* YOGA POSE GALLERY */
+
+        .gallery-section {
+            margin-top: 45px;
+        }
+
+        .section-tag {
+            display: inline-block;
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--green);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .gallery-heading {
+            font-size: 28px;
+            margin: 12px 0 5px;
+        }
+
+        .gallery-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .pose-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .pose-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition:
+                transform 0.2s,
+                border-color 0.2s;
+        }
+
+        .pose-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--green);
+        }
+
+        .pose-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
+            background: #e5e7f2;
+        }
+
+        .pose-content {
+            padding: 16px;
+        }
+
+        .pose-title {
+            font-size: 19px;
+            margin: 0 0 3px;
+        }
+
+        .sanskrit-name {
+            color: var(--green);
+            font-size: 13px;
+            margin: 0 0 10px;
+        }
+
+        .pose-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 12px 0 0;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .beginner {
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.13);
+        }
+
+        .intermediate {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.13);
+        }
+
+        .advanced {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.13);
+        }
+
+        .model-note {
+            font-size: 12px;
+            color: #fbbf24;
+            margin-top: 12px;
+        }
+
+        /* INFORMATION BOX */
+
+        .information {
+            margin-top: 30px;
+            padding: 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .information h3 {
+            margin: 0 0 8px;
+            color: var(--green);
+        }
+
+        .information ul {
+            padding-left: 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .disclaimer {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 25px 20px;
+            margin-top: 35px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer strong {
+            color: var(--green);
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 850px) {
+
+            .pose-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            main {
+                padding: 20px 15px;
+            }
+
+            .pose-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .prediction-card {
+                padding: 14px;
+            }
+
+            #poseName,
+            #confidenceText {
+                font-size: 18px;
+            }
+
+            .gallery-heading {
+                font-size: 24px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            * {
+                transition: none !important;
+            }
+
+            .pose-card:hover {
+                transform: none;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header>
+        <h1 class="logo">YogaAI</h1>
+
+        <p class="subtitle">
+            Real-Time AI Powered Yoga Pose Estimation
+        </p>
+    </header>
+
+    <main>
+
+        <!-- LIVE POSE DETECTION -->
+
+        <section>
+
+            <h2>Live Pose Detection</h2>
+
+            <div class="camera-container">
+
+                <video id="video"
+                       autoplay
+                       playsinline
+                       muted>
+                </video>
+
+                <canvas id="canvas"
+                        width="640"
+                        height="480">
+                </canvas>
+
+                <div id="placeholder">
+
+                    <div class="camera-icon">&#128247;</div>
+
+                    <h3>Camera Preview</h3>
+
+                    <p>
+                        Start your camera to detect yoga poses
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- PREDICTION RESULTS -->
+
+            <div class="prediction-grid">
+
+                <div class="prediction-card">
+
+                    <div class="prediction-label">
+                        Detected Pose
+                    </div>
+
+                    <h3 id="poseName">Waiting...</h3>
+
+                </div>
+
+                <div class="prediction-card">
+
+                    <div class="prediction-label">
+                        Prediction Confidence
+                    </div>
+
+                    <div id="confidenceText">0%</div>
+
+                    <div class="progress-track">
+                        <div id="confidenceBar"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CAMERA CONTROLS -->
+
+            <div class="controls">
+
+                <button id="startButton">
+                    Start Camera
+                </button>
+
+                <button id="stopButton" disabled>
+                    Stop Camera
+                </button>
+
+            </div>
+
+            <p id="status">Loading...</p>
+
+        </section>
+
+        <!-- YOGA POSE GALLERY -->
+
+        <section class="gallery-section">
+
+            <span class="section-tag">
+                VISUAL YOGA GUIDE
+            </span>
+
+            <h2 class="gallery-heading">
+                Supported Yoga Poses
+            </h2>
+
+            <p class="gallery-description">
+                Explore the ten yoga poses included in YogaAI.
+                Use these AI-generated reference images to
+                understand the general shape of each posture.
+            </p>
+
+            <div class="pose-grid">
+
+                <!-- 1. BOW POSE -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/bow.png"
+                         alt="Bow Pose yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Bow Pose
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Dhanurasana
+                        </p>
+
+                        <span class="difficulty intermediate">
+                            Intermediate
+                        </span>
+
+                        <p class="pose-description">
+                            A lying backbend in which the knees
+                            are bent and the hands hold the ankles,
+                            forming a bow-like shape.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 2. DANCER POSE -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/dancer.png"
+                         alt="Dancer Pose yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Dancer Pose
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Natarajasana
+                        </p>
+
+                        <span class="difficulty advanced">
+                            Advanced
+                        </span>
+
+                        <p class="pose-description">
+                            A standing balance with one leg
+                            raised behind the body and the
+                            opposite arm reaching forward.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 3. DOLPHIN PLANK -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/dolphin-plank.png"
+                         alt="Dolphin Plank on the forearms"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Dolphin Plank
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Forearm Plank
+                        </p>
+
+                        <span class="difficulty intermediate">
+                            Intermediate
+                        </span>
+
+                        <p class="pose-description">
+                            A horizontal body position supported
+                            by the forearms and toes.
+                        </p>
+
+                        <p class="model-note">
+                            Model recognition requires further
+                            validation.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 4. GODDESS POSE -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/goddess.png"
+                         alt="Goddess Pose yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Goddess Pose
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Utkata Konasana
+                        </p>
+
+                        <span class="difficulty beginner">
+                            Beginner
+                        </span>
+
+                        <p class="pose-description">
+                            A wide-legged standing squat
+                            with bent knees, an upright torso
+                            and raised cactus-shaped arms.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 5. HALF MOON POSE -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/half-moon.png"
+                         alt="Half Moon Pose with a yoga block"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Half Moon Pose
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Ardha Chandrasana
+                        </p>
+
+                        <span class="difficulty intermediate">
+                            Intermediate
+                        </span>
+
+                        <p class="pose-description">
+                            A standing balance with one leg
+                            extended horizontally and the arms
+                            reaching in opposite vertical directions.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 6. MOUNTAIN MODEL LABEL -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/mountain.png"
+                         alt="Downward-Facing Dog inverted V posture"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Downward-Facing Dog
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Adho Mukha Svanasana
+                        </p>
+
+                        <span class="difficulty beginner">
+                            Beginner
+                        </span>
+
+                        <p class="pose-description">
+                            An inverted-V posture with the
+                            hands and feet on the mat
+                            and the hips lifted.
+                        </p>
+
+                        <p class="model-note">
+                            AI model label: Mountain Pose.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 7. TREE POSE -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/tree.png"
+                         alt="Tree Pose yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Tree Pose
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Vrikshasana
+                        </p>
+
+                        <span class="difficulty beginner">
+                            Beginner
+                        </span>
+
+                        <p class="pose-description">
+                            An upright balance on one leg,
+                            with the other foot against the
+                            inner thigh or calf and palms
+                            joined at the chest.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 8. WARRIOR I -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/warrior-1.png"
+                         alt="Warrior I yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Warrior I
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Virabhadrasana I
+                        </p>
+
+                        <span class="difficulty beginner">
+                            Beginner
+                        </span>
+
+                        <p class="pose-description">
+                            A standing lunge with the front
+                            knee bent, back leg extended
+                            and both arms raised overhead.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 9. WARRIOR II -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/warrior-2.png"
+                         alt="Warrior II yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Warrior II
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Virabhadrasana II
+                        </p>
+
+                        <span class="difficulty beginner">
+                            Beginner
+                        </span>
+
+                        <p class="pose-description">
+                            A wide standing lunge with the
+                            arms extended horizontally
+                            in opposite directions.
+                        </p>
+
+                    </div>
+
+                </article>
+
+                <!-- 10. WARRIOR III -->
+
+                <article class="pose-card">
+
+                    <img src="./pose-guides/warrior-3.png"
+                         alt="Warrior III yoga demonstration"
+                         loading="lazy">
+
+                    <div class="pose-content">
+
+                        <h3 class="pose-title">
+                            Warrior III
+                        </h3>
+
+                        <p class="sanskrit-name">
+                            Virabhadrasana III
+                        </p>
+
+                        <span class="difficulty intermediate">
+                            Intermediate
+                        </span>
+
+                        <p class="pose-description">
+                            A single-leg balance where the
+                            torso, reaching arms and lifted
+                            leg form a nearly horizontal line.
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- HOW TO USE -->
+
+        <section class="information">
+
+            <h3>How to Use YogaAI</h3>
+
+            <ul>
+                <li>Explore the visual yoga pose guide.</li>
+                <li>Click Start Camera and allow camera access.</li>
+                <li>Keep your entire body inside the camera frame.</li>
+                <li>Use a clear background and good lighting.</li>
+                <li>View the predicted pose and model confidence.</li>
+                <li>Click Stop Camera when finished.</li>
+            </ul>
+
+            <p class="disclaimer">
+                YogaAI is an educational AI demonstration.
+                The reference images are AI-generated and
+                feature a fictional character. Prediction
+                confidence is not a measurement of posture
+                correctness or physical safety. Beginners
+                should learn challenging poses with a qualified
+                yoga instructor.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <strong>YogaAI</strong>
+
+        <p>
+            Developed by Ahamed Sinan A
+        </p>
+
+        <p>
+            AI &amp; ML Internship Project |
+            RISS Technology, Kozhikode
+        </p>
+
+    </footer>
+
+    <!-- EXISTING AI APPLICATION -->
+
+    <script src="./app.js" defer></script>
+
+</body>
+</html>
